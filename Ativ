@@ -1,0 +1,53 @@
+import requests
+
+def consultar_cep(cep):
+    #remove caracteres especiais
+    cep_limpo = "".join(filter(str.isdigit,cep))
+    #verifica quantos digitos
+    if len(cep_limpo) != 8:
+        print("Bro, coloca a parada certa com 8 digitos") 
+        return None
+    #URL do VIA CEP
+    url = f"https://viacep.com.br/ws/{cep_limpo}/json/"
+    try:
+        response=requests.get(url,timeout=10)
+        #verifica se a conexão foi bem sucedida
+        if response.status_code == 200:
+            dados = response.json()
+            #Mudar depois
+            if "erro" in dados:
+                print(f"Erro, o CEP: {cep} não existe")
+                return None
+            return dados
+        else:
+            print(f"Erro de Requisição. Cod:{response.status_code}")
+            return None 
+    except requests.exceptions.RequestException as e:
+        print(f"Erro de Conexão: {e}")
+        return None
+def exibir_dados(dados):
+    if not dados:
+        return
+    print("\n"+"="*40)
+    print(" DADOS DO ENDEREÇO ")
+    print("="*40)
+    print(f"CEP: {dados.get('cep')}")
+    print(f"Logradouro: {dados.get('logradouro')}")
+    print(f"Bairro: {dados.get('bairro')}")
+    print(f"Cidade: {dados.get('cidade')}")
+    print(f"UF: {dados.get('uf')}")
+    print(f"Complemento: {dados.get('complemento')}")
+    print(f"IBGE: {dados.get('ibge')}")
+    print(f"DDD: {dados.get('ddd')}")
+    print(f"GIA: {dados.get('gia')}")
+    print(f"SIAFI: {dados.get('siafi')}")
+    print(f"Região: {dados.get('regiao')}")
+    print(f"Unidade: {dados.get('unidade')}")
+
+    print("="*40+"\n")
+if __name__ == "__main__":
+    print("---CONSULTA CEP EM PYTHON---")
+    cep_usuario = input("Digite o CEP")
+
+    resultado = consultar_cep(cep_usuario)
+    exibir_dados(resultado)
